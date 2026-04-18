@@ -312,11 +312,6 @@ h1 {
     color: var(--bg-dark);
 }
 
-.key-hint {
-    opacity: 0.8;
-    font-weight: 400;
-}
-
 /* --- Sticker UI --- */
 .sticker-container {
     display: flex;
@@ -353,6 +348,10 @@ h1 {
     cursor: pointer;
     transition: transform 0.2s;
     filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5));
+    
+    -webkit-user-drag: none;
+    user-select: none;
+    touch-action: pan-x;
 }
 
 .tray-sticker:hover {
@@ -365,6 +364,39 @@ h1 {
 @keyframes zoomIn { from {transform: scale(0.95); opacity: 0;} to {transform: scale(1); opacity: 1;} }
 .close-modal { position: absolute; top: 20px; right: 30px; color: var(--white); font-size: 40px; font-weight: 300; cursor: pointer; transition: color 0.2s; z-index: 101;}
 .close-modal:hover { color: var(--poster-orange); }
+
+/* Sticker Controls & Secondary Buttons --- */
+.sticker-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+    justify-content: center;
+}
+
+.secondary-btn {
+    background-color: transparent;
+    color: var(--neon-blue);
+    border: 1px solid rgba(31, 162, 255, 0.5);
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border-radius: 20px; /* Pill shape for secondary actions */
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(5px);
+}
+
+.secondary-btn:hover {
+    background-color: rgba(31, 162, 255, 0.15);
+    border-color: var(--neon-blue);
+    transform: translateY(-1px);
+}
+
+.secondary-btn:active {
+    transform: translateY(1px);
+}
 
 /* --- MOBILE RESPONSIVENESS --- */
 @media (max-width: 900px) {
@@ -397,9 +429,6 @@ h1 {
         flex: none;
     }
     .fullscreen-hide {
-        display: none; 
-    }
-    .key-hint {
         display: none; 
     }
 }

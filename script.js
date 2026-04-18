@@ -13,6 +13,8 @@ const videoWrapper = document.getElementById('video-wrapper');
 // Sticker Elements
 const stickerContainer = document.getElementById('sticker-container');
 const trayStickers = document.querySelectorAll('.tray-sticker');
+const undoStickerBtn = document.getElementById('undo-sticker-btn');     // NEW
+const clearStickersBtn = document.getElementById('clear-stickers-btn'); // NEW
 
 // Printing Elements
 const printingOverlay = document.getElementById('printing-overlay');
@@ -34,8 +36,8 @@ const countdownStages = ["1", "2", "3"];
 let photoCounter = 1; 
 
 // Sticker State Management
-let basePhotoStrip = new Image(); // Stores the pristine photo output
-let stickersOnCanvas = []; // Array to track placed stickers
+let basePhotoStrip = new Image(); 
+let stickersOnCanvas = []; 
 let draggingSticker = null;
 let isDragging = false;
 let dragOffX = 0, dragOffY = 0;
@@ -91,10 +93,17 @@ async function runCountdown() {
 }
 
 startBtn.addEventListener('click', async () => {
+    // NEW: Safety Check before retaking
+    if (startBtn.innerText === "RETAKE PHOTOS") {
+        const confirmRetake = window.confirm("Are you sure you want to retake? Your current photo strip will be lost.");
+        if (!confirmRetake) return; // Abort if user clicks cancel
+    }
+
     // Reset States
     startBtn.disabled = true;
     downloadBtn.style.display = 'none';
     stickerContainer.style.display = 'none';
+    document.getElementById('sticker-controls').style.display = 'none';
     canvas.classList.remove('sticker-mode');
     stickersOnCanvas = [];
     
@@ -191,7 +200,18 @@ async function generateRoutine() {
     canvas.classList.add('sticker-mode');
 }
 
-// STICKER SYSTEM LOGIC
+// --- STICKER SYSTEM LOGIC ---
+
+// Toggles the visibility of the Undo/Clear buttons
+function updateStickerControlsVisibility() {
+    const controls = document.getElementById('sticker-controls');
+    if (stickersOnCanvas.length > 0) {
+        controls.style.display = 'flex';
+    } else {
+        controls.style.display = 'none';
+    }
+}
+
 function renderCanvasWithStickers() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     if (basePhotoStrip.src) {
@@ -202,23 +222,128 @@ function renderCanvasWithStickers() {
     });
 }
 
-// Add Sticker from Tray
-trayStickers.forEach(stickerEl => {
-    stickerEl.addEventListener('click', () => {
-        // Default spawn scale is roughly 15% of canvas width
-        const stickerWidth = canvas.width * 0.15;
-        const aspectRatio = stickerEl.naturalHeight / stickerEl.naturalWidth || 1;
-        
-        stickersOnCanvas.push({
-            img: stickerEl,
-            x: (canvas.width / 2) - (stickerWidth / 2),
-            y: (canvas.height / 2) - ((stickerWidth * aspectRatio) / 2),
-            w: stickerWidth,
-            h: stickerWidth * aspectRatio
-        });
+// Undo Button Logic
+undoStickerBtn.addEventListener('click', () => {
+    if (stickersOnCanvas.length > 0) {
+        stickersOnCanvas.pop(); 
         renderCanvasWithStickers();
+        updateStickerControlsVisibility();
+    }
+});
+
+// Clear All Button Logic
+clearStickersBtn.addEventListener('click', () => {
+    if (stickersOnCanvas.length > 0) {
+        stickersOnCanvas = []; 
+        renderCanvasWithStickers();
+        updateStickerControlsVisibility();
+    }
+});
+
+// Utility to check if pointer is over the canvas
+function getCanvasDropCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+        return {
+            x: (clientX - rect.left) * (canvas.width / rect.width),
+            y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+    }
+    return null; // Pointer is outside canvas bounds
+}
+
+// Advanced Drag & Drop from Tray
+let dragGhost = null;
+let activeTraySticker = null;
+let startX = 0, startY = 0;
+let hasMoved = false;
+
+trayStickers.forEach(stickerEl => {
+    stickerEl.ondragstart = () => false; // Double-guard against native drag
+
+    stickerEl.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return; // Left click/primary touch only
+
+        activeTraySticker = stickerEl;
+        startX = e.clientX;
+        startY = e.clientY;
+        hasMoved = false;
+
+        // Create a visual clone to follow the cursor/finger
+        dragGhost = stickerEl.cloneNode();
+        dragGhost.style.position = 'fixed';
+        dragGhost.style.pointerEvents = 'none'; // Ensures drop targets register underneath it
+        dragGhost.style.zIndex = '9999';
+        dragGhost.style.width = '80px'; // Mobile-friendly visual size while dragging
+        dragGhost.style.opacity = '0.9';
+        dragGhost.style.left = (e.clientX - 40) + 'px';
+        dragGhost.style.top = (e.clientY - 40) + 'px';
+        dragGhost.style.filter = 'drop-shadow(0px 10px 15px rgba(0,0,0,0.5))';
+        document.body.appendChild(dragGhost);
     });
 });
+
+window.addEventListener('pointermove', (e) => {
+    if (!activeTraySticker || !dragGhost) return;
+
+    // Determine if the user actually dragged or just tapped
+    if (Math.abs(e.clientX - startX) > 5 || Math.abs(e.clientY - startY) > 5) {
+        hasMoved = true;
+    }
+
+    dragGhost.style.left = (e.clientX - 40) + 'px';
+    dragGhost.style.top = (e.clientY - 40) + 'px';
+});
+
+window.addEventListener('pointerup', (e) => {
+    if (!activeTraySticker) return;
+
+    const stickerWidth = canvas.width * 0.15;
+    const aspectRatio = activeTraySticker.naturalHeight / activeTraySticker.naturalWidth || 1;
+    const sW = stickerWidth;
+    const sH = stickerWidth * aspectRatio;
+
+    const coords = getCanvasDropCoords(e.clientX, e.clientY);
+
+    if (hasMoved && coords) {
+        // Dropped onto the canvas
+        stickersOnCanvas.push({
+            img: activeTraySticker,
+            x: coords.x - (sW / 2),
+            y: coords.y - (sH / 2),
+            w: sW,
+            h: sH
+        });
+    } else if (!hasMoved) {
+        // Simple tap/click: add to center
+        stickersOnCanvas.push({
+            img: activeTraySticker,
+            x: (canvas.width / 2) - (sW / 2),
+            y: (canvas.height / 2) - (sH / 2),
+            w: sW,
+            h: sH
+        });
+    }
+
+    // Cleanup ghost
+    if (dragGhost) {
+        dragGhost.remove();
+        dragGhost = null;
+    }
+    activeTraySticker = null;
+
+    renderCanvasWithStickers();
+    updateStickerControlsVisibility();
+});
+
+window.addEventListener('pointercancel', () => {
+    if (dragGhost) {
+        dragGhost.remove();
+        dragGhost = null;
+    }
+    activeTraySticker = null;
+});
+
 
 // Calculate true coordinate mapping for Pointer/Touch
 function getPointerPos(canvas, evt) {
@@ -248,7 +373,7 @@ canvas.addEventListener('pointerdown', (e) => {
             stickersOnCanvas.splice(i, 1);
             stickersOnCanvas.push(s);
             
-            e.preventDefault(); // Lock scroll on mobile
+            e.preventDefault(); 
             return;
         }
     }
@@ -256,7 +381,7 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
     if (!isDragging || !draggingSticker) return;
-    e.preventDefault(); // Crucial for mobile dragging
+    e.preventDefault(); 
     const pos = getPointerPos(canvas, e);
     draggingSticker.x = pos.x - dragOffX;
     draggingSticker.y = pos.y - dragOffY;
@@ -311,9 +436,7 @@ startCamera();
 // Keyboard / Shortcuts (Desktop)
 const fullscreenBtn = document.getElementById('fullscreen-btn');
 document.addEventListener('keydown', (event) => {
-    if (event.code === 'Space' && !startBtn.disabled) { event.preventDefault(); startBtn.click(); }
-    if (event.code === 'KeyS' && downloadBtn.style.display !== 'none' && !downloadBtn.disabled) downloadBtn.click();
-    if (event.code === 'KeyF') fullscreenBtn.click();
+    // Kept 'Escape' purely for closing the image preview modal safely
     if (event.code === 'Escape' && modal.style.display === "flex") modal.style.display = "none";
 });
 

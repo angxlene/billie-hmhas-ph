@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HMHAS Tour Photobooth</title>
+    <link rel="icon" type="image/png" href="billie_sticker_1.png">
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
@@ -37,9 +38,9 @@
                 </div>
                 
                 <div class="operator-panel">
-                    <button id="start-btn" class="egg-btn">📸 START <span class="key-hint">(SPACE)</span></button>
-                    <button id="download-btn" class="egg-btn" style="display: none;">💾 SAVE <span class="key-hint">(S)</span></button>
-                    <button id="fullscreen-btn" class="egg-btn fullscreen-hide">⛶ FULLSCREEN <span class="key-hint">(F)</span></button>
+                    <button id="start-btn" class="egg-btn">📸 START</button>
+                    <button id="download-btn" class="egg-btn" style="display: none;">💾 SAVE</button>
+                    <button id="fullscreen-btn" class="egg-btn fullscreen-hide">⛶ FULLSCREEN</button>
                 </div>
             </div>
 
@@ -49,6 +50,12 @@
                     
                     <div id="sticker-container" class="sticker-container" style="display: none;">
                         <p class="sticker-title">✨ Add Billie Stickers! (Drag & Drop) ✨</p>
+                        
+                    <div id="sticker-controls" class="sticker-controls" style="display: none;">
+                        <button id="undo-sticker-btn" class="secondary-btn">↩ Undo</button>
+                        <button id="clear-stickers-btn" class="secondary-btn">🗑️ Clear All</button>
+                    </div>
+
                         <div class="sticker-tray">
                             <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_1.png" alt="Billie">
                             <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_2.png" alt="Billie">
