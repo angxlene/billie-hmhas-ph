@@ -1,0 +1,393 @@
+:root {
+    /* HMHAS Poster Palette */
+    --bg-dark: #010812;
+    --primary-blue: #021a3a; 
+    --neon-blue: #1fa2ff;
+    --poster-orange: #ff7300; 
+    --text-light: #e0e6ed;
+    --white: #ffffff;
+}
+
+body {
+    margin: 0;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary-blue) 100%);
+    min-height: 100vh;
+    width: 100vw;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    color: var(--text-light);
+}
+
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+    padding: 15px 20px; 
+    box-sizing: border-box;
+    position: relative;
+}
+
+/* --- Admin Setup Corner --- */
+.admin-setup {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    z-index: 50;
+    display: flex;
+    gap: 10px;
+}
+
+#music-btn {
+    background-color: transparent;
+    color: var(--text-light);
+    box-shadow: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 0.8rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#music-btn:hover { 
+    background-color: rgba(255,255,255,0.1); 
+}
+
+header {
+    text-align: center;
+    margin-bottom: 15px; 
+    flex-shrink: 0;
+}
+
+h1 {
+    color: var(--poster-orange);
+    margin: 0;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 0px 4px 15px rgba(255, 115, 0, 0.4);
+}
+
+.subtitle {
+    color: var(--white);
+    margin: 2px 0 0 0;
+    font-size: clamp(0.8rem, 2vw, 1.2rem);
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.layout {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    justify-content: center;
+    align-items: center; 
+    flex-wrap: nowrap; 
+    flex: 1; 
+    min-height: 0; 
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.camera-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px; 
+    flex: 1.5;
+    width: 100%;
+    max-width: 800px;
+}
+
+.video-wrapper {
+    position: relative;
+    width: 100%; 
+    aspect-ratio: 900 / 453; 
+    background: #000;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+    border: 3px solid var(--neon-blue); 
+    transition: all 0.5s ease;
+}
+
+.idle-border {
+    animation: breatheBorder 4s infinite alternate ease-in-out;
+}
+
+@keyframes breatheBorder {
+    0% { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(31, 162, 255, 0.4); }
+    100% { border-color: var(--white); box-shadow: 0 0 25px rgba(255, 255, 255, 0.2); }
+}
+
+#video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+
+#countdown-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: clamp(4rem, 10vw, 8rem);
+    color: var(--white);
+    font-weight: 800;
+    text-shadow: 0px 4px 25px rgba(0,0,0,0.8);
+    z-index: 2;
+    opacity: 0;
+}
+
+.soft-pop-anim { animation: softPop 1s ease-in-out forwards; }
+@keyframes softPop {
+    0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+    20% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+    80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0; }
+}
+
+#pose-prompt {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--white);
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    text-shadow: 0px 4px 15px rgba(0,0,0,0.9);
+    z-index: 5;
+    width: 90%;
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.3s;
+    letter-spacing: 1px;
+}
+
+#flash {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #ffffff; 
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.flash-active { opacity: 1 !important; transition: none !important; }
+.flash-fade { opacity: 0 !important; transition: opacity 0.8s ease-out !important; }
+
+#snap-temp {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    z-index: 8;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.snap-anim { animation: snapSlide 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+@keyframes snapSlide {
+    0% { transform: scale(1) translateX(0); opacity: 1; }
+    30% { transform: scale(0.95) translateX(0); opacity: 1; }
+    100% { transform: scale(0.8) translateX(150%); opacity: 0; }
+}
+
+#printing-overlay {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(1, 8, 18, 0.95);
+    z-index: 20; display: flex; align-items: center; justify-content: center;
+}
+
+.printing-content {
+    display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%;
+}
+
+#printing-icon { font-size: 3.5rem; margin-bottom: 10px; animation: float 3s infinite ease-in-out; }
+#printing-text { font-size: 1.3rem; font-weight: 600; color: var(--neon-blue); margin: 0; letter-spacing: 1px;}
+
+.progress-bar { width: 80%; max-width: 300px; height: 4px; background: rgba(255,255,255,0.1); margin-top: 20px; position: relative;}
+.progress-fill { width: 0%; height: 100%; background: var(--neon-blue); transition: width 2s linear; position: relative; box-shadow: 0 0 10px rgba(31, 162, 255, 0.5);}
+
+@keyframes float { 
+    0% { transform: translateY(0px); } 
+    50% { transform: translateY(-15px); } 
+    100% { transform: translateY(0px); } 
+}
+
+/* --- Preview & Canvas --- */
+.preview-section { 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    flex: 1; 
+    height: 100%; 
+    min-height: 0; 
+}
+
+.canvas-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+}
+
+#result-canvas {
+    height: 100%;
+    max-height: 80vh; /* Leave room for sticker tray */
+    width: auto;
+    max-width: 100%;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    display: block;
+    object-fit: contain;
+    transition: transform 0.2s ease;
+    border-radius: 4px;
+}
+
+#result-canvas.sticker-mode {
+    cursor: crosshair;
+    touch-action: none; /* Crucial: Prevents page scrolling while dragging on mobile */
+}
+
+#result-canvas:not(.sticker-mode):hover { 
+    cursor: zoom-in;
+    transform: scale(1.02); 
+}
+
+/* --- Operator Panel & Buttons --- */
+.operator-panel { 
+    display: flex; 
+    flex-direction: row; 
+    justify-content: center; 
+    align-items: center; 
+    gap: 10px; 
+    margin-top: 10px; 
+    opacity: 1; 
+    flex-wrap: wrap; 
+}
+
+.egg-btn {
+    background-color: var(--poster-orange);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px; 
+    font-size: clamp(0.8rem, 2vw, 1rem); 
+    cursor: pointer;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    white-space: nowrap; 
+    border-radius: 4px;
+    box-shadow: 0 4px 15px rgba(255, 115, 0, 0.3);
+}
+
+.egg-btn:hover { background-color: #ff8c33; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 115, 0, 0.5);}
+.egg-btn:active { transform: translateY(0); }
+.egg-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+#fullscreen-btn, #download-btn {
+    background-color: transparent;
+    border: 2px solid var(--white);
+    box-shadow: none;
+}
+#fullscreen-btn:hover, #download-btn:hover {
+    background-color: var(--white);
+    color: var(--bg-dark);
+}
+
+.key-hint {
+    opacity: 0.8;
+    font-weight: 400;
+}
+
+/* --- Sticker UI --- */
+.sticker-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: 15px;
+    animation: zoomIn 0.4s ease;
+}
+
+.sticker-title {
+    margin: 0 0 8px 0;
+    font-size: 0.9rem;
+    color: var(--neon-blue);
+    font-weight: 700;
+}
+
+.sticker-tray {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+.tray-sticker {
+    width: 50px;
+    height: 50px;
+    object-fit: contain;
+    cursor: pointer;
+    transition: transform 0.2s;
+    filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5));
+}
+
+.tray-sticker:hover {
+    transform: scale(1.15) translateY(-2px);
+}
+
+/* --- Modals --- */
+.modal { display: none; position: fixed; z-index: 100; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(1, 8, 18, 0.95); backdrop-filter: blur(10px); justify-content: center; align-items: center; }
+.modal-content { max-height: 95vh; max-width: 95vw; box-shadow: 0 10px 50px rgba(0,0,0,0.8); animation: zoomIn 0.3s ease; border: 1px solid rgba(255,255,255,0.1); object-fit: contain;}
+@keyframes zoomIn { from {transform: scale(0.95); opacity: 0;} to {transform: scale(1); opacity: 1;} }
+.close-modal { position: absolute; top: 20px; right: 30px; color: var(--white); font-size: 40px; font-weight: 300; cursor: pointer; transition: color 0.2s; z-index: 101;}
+.close-modal:hover { color: var(--poster-orange); }
+
+/* --- MOBILE RESPONSIVENESS --- */
+@media (max-width: 900px) {
+    .app-container {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+    }
+    .layout {
+        flex-direction: column;
+        gap: 20px;
+    }
+    .camera-section {
+        max-width: 100%;
+        flex: none;
+    }
+    .preview-section {
+        width: 100%;
+        max-width: 400px;
+        margin: 0 auto;
+        flex: none;
+    }
+    #result-canvas {
+        height: auto;
+        width: 100%;
+        max-height: 60vh; /* Adjust for smaller vertical viewports */
+    }
+    .fullscreen-hide {
+        display: none; /* Fullscreen API is buggy on iOS, better to hide on mobile */
+    }
+    .key-hint {
+        display: none; /* Hide shortcut hints on mobile */
+    }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HMHAS Tour Photobooth</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <audio id="bgm" loop>
+        <source src="your-billie-song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="app-container">
+        <div class="admin-setup">
+            <button id="music-btn" title="Toggle Background Music">🎵 Play Music</button>
+        </div>
+
+        <div class="layout">
+            <div class="camera-section">
+                <header>
+                    <h1>HIT ME HARD AND SOFT</h1>
+                    <p class="subtitle">THE TOUR LIVE IN 3D</p>
+                </header>
+
+                <div id="video-wrapper" class="video-wrapper idle-border">
+                    <div id="pose-prompt">Get Ready!</div>
+                    <video id="video" autoplay playsinline muted></video>
+
+                    <img id="snap-temp" src="" style="display: none;" alt="">
+                    
+                    <div id="flash"></div>
+                    <div id="countdown-display"></div>
+
+                    <div id="printing-overlay" style="display: none;">
+                        <div class="printing-content">
+                            <div id="printing-icon">🌊</div>
+                            <p id="printing-text">Generating your photostrip...</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="operator-panel">
+                    <button id="start-btn" class="egg-btn">📸 START <span class="key-hint">(SPACE)</span></button>
+                    <button id="download-btn" class="egg-btn" style="display: none;">💾 SAVE <span class="key-hint">(S)</span></button>
+                    <button id="fullscreen-btn" class="egg-btn fullscreen-hide">⛶ FULLSCREEN <span class="key-hint">(F)</span></button>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <div class="canvas-wrapper">
+                    <canvas id="result-canvas" width="1080" height="1920" title="Click to view full size"></canvas>
+                    
+                    <div id="sticker-container" class="sticker-container" style="display: none;">
+                        <p class="sticker-title">✨ Add Billie Stickers! (Drag & Drop) ✨</p>
+                        <div class="sticker-tray">
+                            <img src="sticker1.png" class="tray-sticker" alt="Sticker 1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>⭐</text></svg>'">
+                            <img src="sticker2.png" class="tray-sticker" alt="Sticker 2" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>💙</text></svg>'">
+                            <img src="sticker3.png" class="tray-sticker" alt="Sticker 3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>🌊</text></svg>'">
+                            <img src="sticker4.png" class="tray-sticker" alt="Sticker 4" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>🕷️</text></svg>'">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <img id="frame" src="hmhas_frame.png" style="display: none;" alt="Frame">
+    </div>
+
+    <div id="preview-modal" class="modal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modal-image">
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
