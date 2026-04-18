@@ -12,9 +12,9 @@ body {
     margin: 0;
     font-family: 'Helvetica Neue', Arial, sans-serif;
     background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary-blue) 100%);
-    min-height: 100vh;
+    min-height: 100dvh; /* Changed to dvh for modern mobile */
     width: 100vw;
-    overflow-x: hidden;
+    overflow: hidden; /* Prevent body scroll entirely */
     display: flex;
     flex-direction: column;
     color: var(--text-light);
@@ -23,11 +23,12 @@ body {
 .app-container {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: 100dvh; /* Fill exact screen height */
     width: 100%;
     padding: 15px 20px; 
     box-sizing: border-box;
     position: relative;
+    overflow: hidden; /* Keep content locked inside */
 }
 
 /* --- Admin Setup Corner --- */
@@ -225,26 +226,32 @@ h1 {
 /* --- Preview & Canvas --- */
 .preview-section { 
     display: flex; 
+    flex-direction: column;
     justify-content: center; 
     align-items: center; 
     flex: 1; 
     height: 100%; 
-    min-height: 0; 
+    min-height: 0; /* Crucial: allows flex container to shrink past content size */
+    overflow: hidden;
 }
 
 .canvas-wrapper {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     height: 100%;
     width: 100%;
+    min-height: 0; /* Let it shrink dynamically */
+    overflow: hidden; /* Keep the canvas strictly inside */
 }
 
 #result-canvas {
-    height: 100%;
-    max-height: 80vh; /* Leave room for sticker tray */
+    flex: 1; /* Takes up available space */
+    min-height: 0; /* Allows it to shrink smaller than the raw image height */
     width: auto;
     max-width: 100%;
+    max-height: 100%; /* Ensures it never overflows the flex parent */
     border: 1px solid rgba(255,255,255,0.1);
     box-shadow: 0 10px 40px rgba(0,0,0,0.8);
     display: block;
@@ -255,7 +262,7 @@ h1 {
 
 #result-canvas.sticker-mode {
     cursor: crosshair;
-    touch-action: none; /* Crucial: Prevents page scrolling while dragging on mobile */
+    touch-action: none; 
 }
 
 #result-canvas:not(.sticker-mode):hover { 
@@ -317,6 +324,7 @@ h1 {
     align-items: center;
     width: 100%;
     margin-top: 15px;
+    flex-shrink: 0; /* Prevents the tray from getting squished when canvas resizes */
     animation: zoomIn 0.4s ease;
 }
 
@@ -360,10 +368,13 @@ h1 {
 
 /* --- MOBILE RESPONSIVENESS --- */
 @media (max-width: 900px) {
+    body {
+        overflow-y: auto; /* Re-enable scroll for mobile devices */
+    }
     .app-container {
         height: auto;
-        min-height: 100vh;
-        overflow-y: auto;
+        min-height: 100dvh;
+        overflow: visible;
     }
     .layout {
         flex-direction: column;
@@ -382,12 +393,13 @@ h1 {
     #result-canvas {
         height: auto;
         width: 100%;
-        max-height: 60vh; /* Adjust for smaller vertical viewports */
+        max-height: 70vh; /* Keeps it decently sized on mobile before needing to scroll */
+        flex: none;
     }
     .fullscreen-hide {
-        display: none; /* Fullscreen API is buggy on iOS, better to hide on mobile */
+        display: none; 
     }
     .key-hint {
-        display: none; /* Hide shortcut hints on mobile */
+        display: none; 
     }
 }

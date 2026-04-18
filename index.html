@@ -8,16 +8,7 @@
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 </head>
 <body>
-
-    <audio id="bgm" loop>
-        <source src="your-billie-song.mp3" type="audio/mpeg">
-    </audio>
-
     <div class="app-container">
-        <div class="admin-setup">
-            <button id="music-btn" title="Toggle Background Music">🎵 Play Music</button>
-        </div>
-
         <div class="layout">
             <div class="camera-section">
                 <header>
@@ -37,7 +28,7 @@
                     <div id="printing-overlay" style="display: none;">
                         <div class="printing-content">
                             <div id="printing-icon">🌊</div>
-                            <p id="printing-text">Generating your photostrip...</p>
+                            <p id="printing-text">Sticking together... processing your strip! ☁️</p>
                             <div class="progress-bar">
                                 <div class="progress-fill" id="progress-fill"></div>
                             </div>
@@ -59,10 +50,14 @@
                     <div id="sticker-container" class="sticker-container" style="display: none;">
                         <p class="sticker-title">✨ Add Billie Stickers! (Drag & Drop) ✨</p>
                         <div class="sticker-tray">
-                            <img src="sticker1.png" class="tray-sticker" alt="Sticker 1" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>⭐</text></svg>'">
-                            <img src="sticker2.png" class="tray-sticker" alt="Sticker 2" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>💙</text></svg>'">
-                            <img src="sticker3.png" class="tray-sticker" alt="Sticker 3" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>🌊</text></svg>'">
-                            <img src="sticker4.png" class="tray-sticker" alt="Sticker 4" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'60\' height=\'60\'><text y=\'45\' font-size=\'40\'>🕷️</text></svg>'">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_1.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_2.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_3.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_4.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_5.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_6.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_7.png" alt="Billie">
+                            <img class="tray-sticker" crossorigin="anonymous" src="billie_sticker_8.png" alt="Billie">
                         </div>
                     </div>
                 </div>

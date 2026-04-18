@@ -24,37 +24,12 @@ const modal = document.getElementById("preview-modal");
 const modalImg = document.getElementById("modal-image");
 const closeModal = document.querySelector(".close-modal");
 
-// Music Setup
-const bgm = document.getElementById('bgm');
-const musicBtn = document.getElementById('music-btn');
-let isMusicPlaying = false;
-
-function toggleMusic() {
-    if (isMusicPlaying) {
-        bgm.pause();
-        musicBtn.innerText = "🎵 Play Music";
-    } else {
-        bgm.play().catch(e => console.log("Audio play blocked:", e));
-        musicBtn.innerText = "⏸️ Pause Music";
-    }
-    isMusicPlaying = !isMusicPlaying;
-}
-
-musicBtn.addEventListener('click', toggleMusic);
-document.body.addEventListener('pointerdown', () => {
-    if (!isMusicPlaying && bgm.paused) {
-        bgm.play().catch(e => console.log("Autoplay blocked:", e));
-        musicBtn.innerText = "⏸️ Pause Music";
-        isMusicPlaying = true;
-    }
-}, { once: true });
-
 // Photobooth Configuration
 const photoWidth = 920;  
 const photoHeight = 473; 
 const photoX = 80;       
 const positions = [290, 773, 1256];
-const poseMessages = ["Pose 1: Hit me hard! 💙", "Pose 2: And soft... 🌊", "Pose 3: You're the greatest! ⭐"];
+const poseMessages = ["Pose 1: I'm happier than ever! 🎸", "Pose 2: I'm the bad guy, duh! 🙄", "Pose 3: You're the greatest! ⭐"];
 const countdownStages = ["1", "2", "3"]; 
 let photoCounter = 1; 
 
