@@ -13,8 +13,8 @@ const videoWrapper = document.getElementById('video-wrapper');
 // Sticker Elements
 const stickerContainer = document.getElementById('sticker-container');
 const trayStickers = document.querySelectorAll('.tray-sticker');
-const undoStickerBtn = document.getElementById('undo-sticker-btn');     // NEW
-const clearStickersBtn = document.getElementById('clear-stickers-btn'); // NEW
+const undoStickerBtn = document.getElementById('undo-sticker-btn');
+const clearStickersBtn = document.getElementById('clear-stickers-btn');
 
 // Printing Elements
 const printingOverlay = document.getElementById('printing-overlay');
@@ -35,11 +35,13 @@ const poseMessages = ["Pose 1: I'm happier than ever! 🎸", "Pose 2: I'm the ba
 const countdownStages = ["1", "2", "3"]; 
 let photoCounter = 1; 
 
-// Sticker State Management
+// Advanced Sticker State Management
 let basePhotoStrip = new Image(); 
 let stickersOnCanvas = []; 
 let draggingSticker = null;
+let selectedSticker = null; // Tracks the actively selected sticker for rotation/scaling
 let isDragging = false;
+let isTransforming = false;
 let dragOffX = 0, dragOffY = 0;
 let pointerDownTime = 0;
 
@@ -93,19 +95,19 @@ async function runCountdown() {
 }
 
 startBtn.addEventListener('click', async () => {
-    // NEW: Safety Check before retaking
     if (startBtn.innerText === "RETAKE PHOTOS") {
         const confirmRetake = window.confirm("Are you sure you want to retake? Your current photo strip will be lost.");
-        if (!confirmRetake) return; // Abort if user clicks cancel
+        if (!confirmRetake) return; 
     }
 
-    // Reset States
     startBtn.disabled = true;
     downloadBtn.style.display = 'none';
     stickerContainer.style.display = 'none';
     document.getElementById('sticker-controls').style.display = 'none';
     canvas.classList.remove('sticker-mode');
+    
     stickersOnCanvas = [];
+    selectedSticker = null;
     
     posePrompt.style.opacity = 1;
     videoWrapper.classList.remove('idle-border');
@@ -187,7 +189,6 @@ async function generateRoutine() {
 
     await sleep(2000);
 
-    // Save pristine state for sticker rendering
     basePhotoStrip.src = canvas.toDataURL('image/png');
     
     printingText.innerText = `Ready! 🎉`;
@@ -195,21 +196,15 @@ async function generateRoutine() {
     
     printingOverlay.style.display = 'none';
     
-    // Enable sticker UI
     stickerContainer.style.display = 'flex';
     canvas.classList.add('sticker-mode');
 }
 
 // --- STICKER SYSTEM LOGIC ---
 
-// Toggles the visibility of the Undo/Clear buttons
 function updateStickerControlsVisibility() {
     const controls = document.getElementById('sticker-controls');
-    if (stickersOnCanvas.length > 0) {
-        controls.style.display = 'flex';
-    } else {
-        controls.style.display = 'none';
-    }
+    controls.style.display = (stickersOnCanvas.length > 0) ? 'flex' : 'none';
 }
 
 function renderCanvasWithStickers() {
@@ -217,30 +212,59 @@ function renderCanvasWithStickers() {
     if (basePhotoStrip.src) {
         ctx.drawImage(basePhotoStrip, 0, 0, canvas.width, canvas.height);
     }
+    
     stickersOnCanvas.forEach(s => {
-        ctx.drawImage(s.img, s.x, s.y, s.w, s.h);
+        ctx.save();
+        // Translate to sticker center for rotation
+        ctx.translate(s.cx, s.cy);
+        ctx.rotate(s.rotation);
+        
+        // Draw image offset by half width/height
+        ctx.drawImage(s.img, -s.w/2, -s.h/2, s.w, s.h);
+        
+        // Render Bounding Box and Handle if Selected
+        if (s === selectedSticker) {
+            // Orange glow requirement
+            ctx.shadowColor = '#ff7300';
+            ctx.shadowBlur = 12;
+            
+            ctx.strokeStyle = '#ff7300';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 8]);
+            ctx.strokeRect(-s.w/2, -s.h/2, s.w, s.h);
+            
+            // Rotation/Scale Handle (Bottom Right)
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(s.w/2, s.h/2, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
+        ctx.restore();
     });
 }
 
-// Undo Button Logic
+// Undo / Clear Buttons
 undoStickerBtn.addEventListener('click', () => {
     if (stickersOnCanvas.length > 0) {
-        stickersOnCanvas.pop(); 
+        const popped = stickersOnCanvas.pop(); 
+        if (selectedSticker === popped) selectedSticker = null;
         renderCanvasWithStickers();
         updateStickerControlsVisibility();
     }
 });
 
-// Clear All Button Logic
 clearStickersBtn.addEventListener('click', () => {
     if (stickersOnCanvas.length > 0) {
         stickersOnCanvas = []; 
+        selectedSticker = null;
         renderCanvasWithStickers();
         updateStickerControlsVisibility();
     }
 });
 
-// Utility to check if pointer is over the canvas
 function getCanvasDropCoords(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
@@ -249,7 +273,7 @@ function getCanvasDropCoords(clientX, clientY) {
             y: (clientY - rect.top) * (canvas.height / rect.height)
         };
     }
-    return null; // Pointer is outside canvas bounds
+    return null; 
 }
 
 // Advanced Drag & Drop from Tray
@@ -259,26 +283,25 @@ let startX = 0, startY = 0;
 let hasMoved = false;
 
 trayStickers.forEach(stickerEl => {
-    stickerEl.ondragstart = () => false; // Double-guard against native drag
+    stickerEl.ondragstart = () => false; 
 
     stickerEl.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return; // Left click/primary touch only
+        if (e.button !== 0 && e.pointerType === 'mouse') return; 
 
         activeTraySticker = stickerEl;
         startX = e.clientX;
         startY = e.clientY;
         hasMoved = false;
 
-        // Create a visual clone to follow the cursor/finger
         dragGhost = stickerEl.cloneNode();
         dragGhost.style.position = 'fixed';
-        dragGhost.style.pointerEvents = 'none'; // Ensures drop targets register underneath it
+        dragGhost.style.pointerEvents = 'none'; 
         dragGhost.style.zIndex = '9999';
-        dragGhost.style.width = '80px'; // Mobile-friendly visual size while dragging
+        dragGhost.style.width = '80px'; 
         dragGhost.style.opacity = '0.9';
         dragGhost.style.left = (e.clientX - 40) + 'px';
         dragGhost.style.top = (e.clientY - 40) + 'px';
-        dragGhost.style.filter = 'drop-shadow(0px 10px 15px rgba(0,0,0,0.5))';
+        dragGhost.style.filter = 'drop-shadow(0px 10px 15px rgba(255, 115, 0, 0.6))'; // Orange glow during drag
         document.body.appendChild(dragGhost);
     });
 });
@@ -286,7 +309,6 @@ trayStickers.forEach(stickerEl => {
 window.addEventListener('pointermove', (e) => {
     if (!activeTraySticker || !dragGhost) return;
 
-    // Determine if the user actually dragged or just tapped
     if (Math.abs(e.clientX - startX) > 5 || Math.abs(e.clientY - startY) > 5) {
         hasMoved = true;
     }
@@ -298,34 +320,35 @@ window.addEventListener('pointermove', (e) => {
 window.addEventListener('pointerup', (e) => {
     if (!activeTraySticker) return;
 
-    const stickerWidth = canvas.width * 0.15;
+    const stickerWidth = canvas.width * 0.18;
     const aspectRatio = activeTraySticker.naturalHeight / activeTraySticker.naturalWidth || 1;
     const sW = stickerWidth;
     const sH = stickerWidth * aspectRatio;
 
     const coords = getCanvasDropCoords(e.clientX, e.clientY);
+    let newSticker = null;
 
     if (hasMoved && coords) {
-        // Dropped onto the canvas
-        stickersOnCanvas.push({
+        newSticker = {
             img: activeTraySticker,
-            x: coords.x - (sW / 2),
-            y: coords.y - (sH / 2),
-            w: sW,
-            h: sH
-        });
+            cx: coords.x,
+            cy: coords.y,
+            w: sW, h: sH, rotation: 0
+        };
     } else if (!hasMoved) {
-        // Simple tap/click: add to center
-        stickersOnCanvas.push({
+        newSticker = {
             img: activeTraySticker,
-            x: (canvas.width / 2) - (sW / 2),
-            y: (canvas.height / 2) - (sH / 2),
-            w: sW,
-            h: sH
-        });
+            cx: canvas.width / 2,
+            cy: canvas.height / 2,
+            w: sW, h: sH, rotation: 0
+        };
     }
 
-    // Cleanup ghost
+    if (newSticker) {
+        stickersOnCanvas.push(newSticker);
+        selectedSticker = newSticker; // Auto-select new sticker
+    }
+
     if (dragGhost) {
         dragGhost.remove();
         dragGhost = null;
@@ -345,7 +368,7 @@ window.addEventListener('pointercancel', () => {
 });
 
 
-// Calculate true coordinate mapping for Pointer/Touch
+// Calculate true coordinate mapping
 function getPointerPos(canvas, evt) {
     const rect = canvas.getBoundingClientRect();
     return {
@@ -354,51 +377,121 @@ function getPointerPos(canvas, evt) {
     };
 }
 
+// Interactive Canvas Events for Translation, Rotation, & Selection
 canvas.addEventListener('pointerdown', (e) => {
     if (startBtn.innerText !== "RETAKE PHOTOS") return;
     
     pointerDownTime = Date.now();
     const pos = getPointerPos(canvas, e);
     
-    // Check collision top-to-bottom
+    // 1. Check if clicking the rotation/scale handle of the selected sticker
+    if (selectedSticker) {
+        let s = selectedSticker;
+        // Local handle coordinates
+        let hLocalX = s.w/2;
+        let hLocalY = s.h/2;
+        // Global handle coordinates
+        let hGlobalX = s.cx + hLocalX * Math.cos(s.rotation) - hLocalY * Math.sin(s.rotation);
+        let hGlobalY = s.cy + hLocalX * Math.sin(s.rotation) + hLocalY * Math.cos(s.rotation);
+        
+        // Hit area for handle (generous for mobile)
+        if (Math.hypot(pos.x - hGlobalX, pos.y - hGlobalY) <= 40) { 
+            isTransforming = true;
+            e.preventDefault();
+            return;
+        }
+    }
+
+    // 2. Check collision top-to-bottom for sticker bodies
     for (let i = stickersOnCanvas.length - 1; i >= 0; i--) {
         let s = stickersOnCanvas[i];
-        if (pos.x >= s.x && pos.x <= s.x + s.w && pos.y >= s.y && pos.y <= s.y + s.h) {
+        
+        // Convert pointer to local sticker space to check unrotated bounding box
+        let dx = pos.x - s.cx;
+        let dy = pos.y - s.cy;
+        let locX = dx * Math.cos(-s.rotation) - dy * Math.sin(-s.rotation);
+        let locY = dx * Math.sin(-s.rotation) + dy * Math.cos(-s.rotation);
+
+        if (Math.abs(locX) <= s.w/2 && Math.abs(locY) <= s.h/2) {
+            selectedSticker = s;
             draggingSticker = s;
             isDragging = true;
-            dragOffX = pos.x - s.x;
-            dragOffY = pos.y - s.y;
+            dragOffX = pos.x - s.cx;
+            dragOffY = pos.y - s.cy;
             
             // Bring to front
             stickersOnCanvas.splice(i, 1);
             stickersOnCanvas.push(s);
             
+            renderCanvasWithStickers();
             e.preventDefault(); 
             return;
         }
     }
+    
+    // 3. Clicked empty space
+    selectedSticker = null;
+    renderCanvasWithStickers();
 });
 
 canvas.addEventListener('pointermove', (e) => {
-    if (!isDragging || !draggingSticker) return;
+    if (!isDragging && !isTransforming) return;
     e.preventDefault(); 
     const pos = getPointerPos(canvas, e);
-    draggingSticker.x = pos.x - dragOffX;
-    draggingSticker.y = pos.y - dragOffY;
+    
+    if (isDragging && draggingSticker) {
+        // Translation
+        draggingSticker.cx = pos.x - dragOffX;
+        draggingSticker.cy = pos.y - dragOffY;
+    } else if (isTransforming && selectedSticker) {
+        // Rotation & Scale
+        let s = selectedSticker;
+        let dx = pos.x - s.cx;
+        let dy = pos.y - s.cy;
+        
+        let aspectRatio = s.img.naturalHeight / s.img.naturalWidth;
+        let diag = Math.hypot(dx, dy) * 2;
+        
+        let newW = Math.sqrt((diag * diag) / (1 + aspectRatio * aspectRatio));
+        let newH = newW * aspectRatio;
+        
+        // Constrain size
+        if (newW > 40 && newW < canvas.width * 2) {
+             s.w = newW;
+             s.h = newH;
+        }
+        
+        let handleBaseAngle = Math.atan2(newH, newW);
+        s.rotation = Math.atan2(dy, dx) - handleBaseAngle;
+    }
+    
     renderCanvasWithStickers();
 });
 
 canvas.addEventListener('pointerup', (e) => {
     isDragging = false;
+    isTransforming = false;
     draggingSticker = null;
     
-    // Only open Modal if it was a quick click & NOT on a sticker
+    // Modal check
     if (Date.now() - pointerDownTime < 300 && startBtn.innerText === "RETAKE PHOTOS") {
         const pos = getPointerPos(canvas, e);
-        const clickedOnSticker = stickersOnCanvas.some(s => 
-            pos.x >= s.x && pos.x <= s.x + s.w && pos.y >= s.y && pos.y <= s.y + s.h
-        );
-        if(!clickedOnSticker) {
+        
+        let clickedOnSticker = false;
+        for (let i = stickersOnCanvas.length - 1; i >= 0; i--) {
+            let s = stickersOnCanvas[i];
+            let dx = pos.x - s.cx;
+            let dy = pos.y - s.cy;
+            let locX = dx * Math.cos(-s.rotation) - dy * Math.sin(-s.rotation);
+            let locY = dx * Math.sin(-s.rotation) + dy * Math.cos(-s.rotation);
+            if (Math.abs(locX) <= s.w/2 && Math.abs(locY) <= s.h/2) {
+                clickedOnSticker = true;
+                break;
+            }
+        }
+        
+        // Only open Modal if we didn't touch a sticker OR deselect
+        if(!clickedOnSticker && !selectedSticker) {
             modal.style.display = "flex";
             modalImg.src = canvas.toDataURL('image/png');
         }
@@ -407,11 +500,17 @@ canvas.addEventListener('pointerup', (e) => {
 
 canvas.addEventListener('pointercancel', () => {
     isDragging = false;
+    isTransforming = false;
     draggingSticker = null;
 });
 
 // Download Logic
 function triggerStandardDownload(filename) {
+    // Clear selection UI before snapshotting
+    let tempSelected = selectedSticker;
+    selectedSticker = null;
+    renderCanvasWithStickers();
+    
     const imageURL = canvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.download = filename;
@@ -419,6 +518,10 @@ function triggerStandardDownload(filename) {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    
+    // Restore selection UI
+    selectedSticker = tempSelected;
+    renderCanvasWithStickers();
 }
 
 downloadBtn.addEventListener('click', () => triggerStandardDownload(getFilename()));
@@ -433,10 +536,9 @@ function drawInitialFrame() {
 if (frameImage.complete) { drawInitialFrame(); } else { frameImage.onload = drawInitialFrame; }
 startCamera();
 
-// Keyboard / Shortcuts (Desktop)
+// Keyboard / Shortcuts 
 const fullscreenBtn = document.getElementById('fullscreen-btn');
 document.addEventListener('keydown', (event) => {
-    // Kept 'Escape' purely for closing the image preview modal safely
     if (event.code === 'Escape' && modal.style.display === "flex") modal.style.display = "none";
 });
 

@@ -12,9 +12,9 @@ body {
     margin: 0;
     font-family: 'Helvetica Neue', Arial, sans-serif;
     background: linear-gradient(135deg, var(--bg-dark) 0%, var(--primary-blue) 100%);
-    min-height: 100dvh; /* Changed to dvh for modern mobile */
+    min-height: 100dvh; 
     width: 100vw;
-    overflow: hidden; /* Prevent body scroll entirely */
+    overflow: hidden; 
     display: flex;
     flex-direction: column;
     color: var(--text-light);
@@ -23,12 +23,12 @@ body {
 .app-container {
     display: flex;
     flex-direction: column;
-    height: 100dvh; /* Fill exact screen height */
+    height: 100dvh; 
     width: 100%;
-    padding: 15px 20px; 
+    padding: 15px 20px 40px 20px; /* Increased bottom padding to make room for footer */
     box-sizing: border-box;
     position: relative;
-    overflow: hidden; /* Keep content locked inside */
+    overflow: hidden; 
 }
 
 /* --- Admin Setup Corner --- */
@@ -53,7 +53,7 @@ body {
     transition: all 0.3s ease;
 }
 
-#music-btn:hover { 
+#music-btn:hover, #music-btn:active { 
     background-color: rgba(255,255,255,0.1); 
 }
 
@@ -61,25 +61,29 @@ header {
     text-align: center;
     margin-bottom: 15px; 
     flex-shrink: 0;
+    width: 100%;
+    overflow: hidden; 
 }
 
 h1 {
     color: var(--poster-orange);
     margin: 0;
-    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-size: clamp(1.1rem, 5.5vw, 2.8rem); 
     font-weight: 900;
     letter-spacing: 1px;
     text-transform: uppercase;
     text-shadow: 0px 4px 15px rgba(255, 115, 0, 0.4);
+    white-space: nowrap; 
 }
 
 .subtitle {
     color: var(--white);
     margin: 2px 0 0 0;
-    font-size: clamp(0.8rem, 2vw, 1.2rem);
+    font-size: clamp(0.6rem, 2.5vw, 1.2rem); 
     font-weight: 700;
     letter-spacing: 3px;
     text-transform: uppercase;
+    white-space: nowrap; 
 }
 
 .layout {
@@ -231,7 +235,7 @@ h1 {
     align-items: center; 
     flex: 1; 
     height: 100%; 
-    min-height: 0; /* Crucial: allows flex container to shrink past content size */
+    min-height: 0; 
     overflow: hidden;
 }
 
@@ -242,16 +246,16 @@ h1 {
     justify-content: center;
     height: 100%;
     width: 100%;
-    min-height: 0; /* Let it shrink dynamically */
-    overflow: hidden; /* Keep the canvas strictly inside */
+    min-height: 0; 
+    overflow: hidden; 
 }
 
 #result-canvas {
-    flex: 1; /* Takes up available space */
-    min-height: 0; /* Allows it to shrink smaller than the raw image height */
+    flex: 1; 
+    min-height: 0; 
     width: auto;
     max-width: 100%;
-    max-height: 100%; /* Ensures it never overflows the flex parent */
+    max-height: 100%; 
     border: 1px solid rgba(255,255,255,0.1);
     box-shadow: 0 10px 40px rgba(0,0,0,0.8);
     display: block;
@@ -298,8 +302,11 @@ h1 {
     box-shadow: 0 4px 15px rgba(255, 115, 0, 0.3);
 }
 
-.egg-btn:hover { background-color: #ff8c33; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 115, 0, 0.5);}
-.egg-btn:active { transform: translateY(0); }
+.egg-btn:hover, .egg-btn:active { 
+    background-color: #ff8c33; 
+    transform: translateY(-2px); 
+    box-shadow: 0 6px 20px rgba(255, 115, 0, 0.5);
+}
 .egg-btn:disabled { opacity: 0.3; pointer-events: none; }
 
 #fullscreen-btn, #download-btn {
@@ -307,7 +314,8 @@ h1 {
     border: 2px solid var(--white);
     box-shadow: none;
 }
-#fullscreen-btn:hover, #download-btn:hover {
+#fullscreen-btn:hover, #download-btn:hover,
+#fullscreen-btn:active, #download-btn:active {
     background-color: var(--white);
     color: var(--bg-dark);
 }
@@ -319,7 +327,7 @@ h1 {
     align-items: center;
     width: 100%;
     margin-top: 15px;
-    flex-shrink: 0; /* Prevents the tray from getting squished when canvas resizes */
+    flex-shrink: 0; 
     animation: zoomIn 0.4s ease;
 }
 
@@ -346,16 +354,17 @@ h1 {
     height: 50px;
     object-fit: contain;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: all 0.2s;
     filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.5));
     
     -webkit-user-drag: none;
     user-select: none;
-    touch-action: pan-x;
+    touch-action: none;
 }
 
-.tray-sticker:hover {
+.tray-sticker:hover, .tray-sticker:active {
     transform: scale(1.15) translateY(-2px);
+    filter: drop-shadow(0px 6px 12px rgba(255, 115, 0, 0.6));
 }
 
 /* --- Modals --- */
@@ -363,7 +372,7 @@ h1 {
 .modal-content { max-height: 95vh; max-width: 95vw; box-shadow: 0 10px 50px rgba(0,0,0,0.8); animation: zoomIn 0.3s ease; border: 1px solid rgba(255,255,255,0.1); object-fit: contain;}
 @keyframes zoomIn { from {transform: scale(0.95); opacity: 0;} to {transform: scale(1); opacity: 1;} }
 .close-modal { position: absolute; top: 20px; right: 30px; color: var(--white); font-size: 40px; font-weight: 300; cursor: pointer; transition: color 0.2s; z-index: 101;}
-.close-modal:hover { color: var(--poster-orange); }
+.close-modal:hover, .close-modal:active { color: var(--poster-orange); }
 
 /* Sticker Controls & Secondary Buttons --- */
 .sticker-controls {
@@ -381,32 +390,57 @@ h1 {
     padding: 6px 16px;
     font-size: 0.85rem;
     cursor: pointer;
-    border-radius: 20px; /* Pill shape for secondary actions */
+    border-radius: 20px; 
     font-weight: 600;
     letter-spacing: 0.5px;
     transition: all 0.2s ease;
     backdrop-filter: blur(5px);
 }
 
-.secondary-btn:hover {
+.secondary-btn:hover, .secondary-btn:active {
     background-color: rgba(31, 162, 255, 0.15);
     border-color: var(--neon-blue);
     transform: translateY(-1px);
+    box-shadow: 0 0 10px rgba(31, 162, 255, 0.3);
 }
 
-.secondary-btn:active {
-    transform: translateY(1px);
+/* --- Credits Footer --- */
+.credits-footer {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.5);
+    z-index: 50;
+    pointer-events: none; /* Allows clicks to pass through to the background */
+    letter-spacing: 0.5px;
+}
+
+.credits-footer a {
+    color: var(--neon-blue);
+    text-decoration: none;
+    font-weight: 700;
+    pointer-events: auto; /* Makes the link clickable */
+    transition: color 0.3s ease;
+}
+
+.credits-footer a:hover {
+    color: var(--poster-orange);
+    text-decoration: underline;
 }
 
 /* --- MOBILE RESPONSIVENESS --- */
 @media (max-width: 900px) {
     body {
-        overflow-y: auto; /* Re-enable scroll for mobile devices */
+        overflow-y: auto; 
     }
     .app-container {
         height: auto;
         min-height: 100dvh;
         overflow: visible;
+        padding-bottom: 50px; /* Ensure space for the footer to rest naturally */
     }
     .layout {
         flex-direction: column;
@@ -425,10 +459,16 @@ h1 {
     #result-canvas {
         height: auto;
         width: 100%;
-        max-height: 70vh; /* Keeps it decently sized on mobile before needing to scroll */
+        max-height: 70vh; 
         flex: none;
     }
     .fullscreen-hide {
         display: none; 
+    }
+    .credits-footer {
+        /* Changes to relative on mobile to prevent overlapping with content if screen gets too long */
+        position: relative;
+        bottom: 0;
+        margin-top: 20px;
     }
 }
