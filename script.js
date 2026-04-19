@@ -31,7 +31,7 @@ const photoWidth = 920;
 const photoHeight = 473; 
 const photoX = 80;       
 const positions = [290, 773, 1256];
-const poseMessages = ["Pose 1: I'm happier than ever! 🎸", "Pose 2: I'm the bad guy, duh! 🙄", "Pose 3: You're the greatest! ⭐"];
+const poseMessages = ["Pose 1: I'm happier than ever! 🎸", "Pose 2: I'm the bad guy, duh! 🙄", "Pose 3: I'm the greatest! ⭐"];
 const countdownStages = ["1", "2", "3"]; 
 let photoCounter = 1; 
 
